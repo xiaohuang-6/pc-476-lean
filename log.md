@@ -7,7 +7,7 @@
 ## Chronology
 
 1. **Issue and task audit (~12:50Z)**:
-   - Checked `OpenRSI-Foundation/physics-commons` issues for `PC-476`, `PC-000476`, and `cubicCanonicalYangPairBound`. No accepted Lean solution existed (`#155` was withdrawn, `#173` was an accepted no-checker partial written result on dispersive phonons).
+   - Checked `OpenRSI-Foundation/physics-commons` issues for `PC-476`, `PC-000476`, and `cubicCanonicalYangPairBound`. No accepted Lean solution existed (`#155` was withdrawn; `#173` is an accepted no-checker written result whose `PC-476-update.tex` Sections 1–2 prove a stronger pair-density-matrix bound in this same setting, though our initial log entry mischaracterized it from its title as only a dispersive-phonon result — corrected in step 5 below).
    - Read `instruction.md`, `tests/verifier/statement.md`, `tests/verifier/problem.yaml`, `tests/verifier/check.py`, and `tests/verifier/lean/Challenge.lean`.
    - Verified `Challenge.lean` matches the mathematical specification cleanly (no formalization bug).
 
@@ -32,3 +32,10 @@
    - Forbidden-token scan on comment-stripped code: 0 hits for `sorry`, `admit`, `axiom`, `native_decide`, `debug.skipKernelTC`, `implemented_by`, `extern`, `import Challenge`, `unsafe`, `implementedBy`, `Lean.Elab.Command`, `elab_rules`, `macro_rules`, `command_elab`.
    - SHA-256 of `submission/Solution.lean`: `2eefed53a55828c7a332ed4f71a08413b7631e75c0892d5718aefc20a6fbc128`.
    - Official local V1 Lean verifier (`lake comparator` in `bwrap` with kernel replay): output recorded in `check_output.txt`.
+
+5. **Revision following review comment #8076725232 (2026-12-25 UTC)**:
+   - Re-read issue `#173` and directly inspected `PC-476-update.tex` from `ziyu91364-web/physics-commons-pc476` (commit `6093aaa73f6913796265f9f893f66bd8bd2a1837`).
+   - Corrected the earlier mischaracterization of `#173`: in addition to its separate dispersive-phonon and transverse-stiffness notes (`PC-476-phonons.tex`, `PC-476-nonlocal.tex`), Sections 1 and 2 of `PC-476-update.tex` bound the full pair density matrix in this same setting (fixed-number canonical trace, spin-independent nearest-neighbor hopping $t$ on the simple cubic lattice with $b = 2$ modes per site, $z = 6$, grouped bond norm $d = \sqrt{2}|t|$, outgoing hopping norm $J = 6\sqrt{2}|t|$, and arbitrary site-charge-conserving interactions $[V, n_x] = 0$).
+   - Verified the formulas directly from `PC-476-update.tex`: Section 1 bounds every absolute row sum (and operator norm by Hermiticity) of the full $p$-particle density matrix in the increasing-tuple basis by $p! b^p / (1 - \beta J)^p$ for $\beta J < 1$, which for $p = 2$, $b = 2$, and $J = 6\sqrt{2}|t|$ evaluates at $\beta|t| = 1/28$ to $8 / (1 - 6\sqrt{2}/28)^2 \approx 16.47$ (about $16.5$). Section 2 counts immediate reversals via $k! \ge 2^{k-1}$, sharpening the walk sum per source to $1 + \beta zd / (1 - \beta(z - 1/2)d)$ for $k_B T > (z - 1/2)d = 11|t|/\sqrt{2} \approx 7.78|t|$.
+   - Updated `log.md`, `README.md`, and issue `#7719` to cite `#173` as the stronger earlier written result and to state clearly that this submission adds an independent, machine-checked Lean 4 proof of the registered $28|t|$ statement (`cubicCanonicalYangPairBound`, $C = 10^{13}$), not a lower temperature threshold (or tighter constant) than `#173`.
+   - `submission/Solution.lean` was left completely unmodified (SHA-256 `2eefed53a55828c7a332ed4f71a08413b7631e75c0892d5718aefc20a6fbc128`, identical to the `checker-passed` commit `fb362bf6b608`, whose automatic checker run accepted 1/1 in `452s`).
